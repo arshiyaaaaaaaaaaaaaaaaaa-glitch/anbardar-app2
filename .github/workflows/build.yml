@@ -16,15 +16,15 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: “8.9”
+          gradle-version: 8.9
       - name: Create signing key once
         run: |
           if [ ! -f anbardar.keystore ]; then
-            keytool -genkeypair -keystore anbardar.keystore -alias anbardar -keyalg RSA -keysize 2048 -validity 10000 -storepass anbardar123 -keypass anbardar123 -dname “CN=Anbardar”
+            keytool -genkeypair -keystore anbardar.keystore -alias anbardar -keyalg RSA -keysize 2048 -validity 10000 -storepass anbardar123 -keypass anbardar123 -dname CN=Anbardar
             git config user.name github-actions
             git config user.email github-actions@github.com
             git add anbardar.keystore
-            git commit -m “Add signing key”
+            git commit -m signing-key
             git push
           fi
       - name: Build
@@ -35,6 +35,6 @@ jobs:
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/anbardar.keystore
       - name: Publish APK
-        run: gh release create “v$GITHUB_RUN_NUMBER” build-dir/app/build/outputs/apk/debug/app-debug.apk —title “Anbardar $GITHUB_RUN_NUMBER” —notes “APK”
+        run: gh release create v$GITHUB_RUN_NUMBER build-dir/app/build/outputs/apk/debug/app-debug.apk —title Anbardar-$GITHUB_RUN_NUMBER —notes APK
         env:
           GH_TOKEN: ${{ github.token }}
